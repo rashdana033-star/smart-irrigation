@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام الري الذكي</title>
+<style>
+  body { font-family: Arial; background: #1a1a2e; color: white; margin: 0; padding: 20px; }
+  h1 { color: #00d4aa; text-align: center; }
+  .card { background: #16213e; border-radius: 15px; padding: 20px; margin: 10px 0; }
+  .value { font-size: 2em; color: #00d4aa; font-weight: bold; }
+  .label { color: #aaa; font-size: 0.9em; }
+  button { background: #00d4aa; color: black; border: none; padding: 10px 20px; border-radius: 10px; font-size: 1em; width: 100%; margin-top: 10px; }
+</style>
+</head>
+<body>
+<h1>🌱 نظام الري الذكي</h1>
+
+<div class="card">
+  <div class="label">🌡️ الحرارة</div>
+  <div class="value" id="temp">--</div>
+</div>
+
+<div class="card">
+  <div class="label">💧 الرطوبة</div>
+  <div class="value" id="hum">--</div>
+</div>
+
+<div class="card">
+  <div class="label">☀️ الإضاءة</div>
+  <div class="value" id="light">--</div>
+</div>
+
+<div class="card">
+  <div class="label">🌱 عمر النبات (GDD)</div>
+  <div class="value" id="gdd">--</div>
+</div>
+
+<button onclick="getData()">🔄 تحديث البيانات</button>
+
+<script>
+async function getData() {
+  try {
+    const res = await fetch('/readings');
+    const data = await res.json();
+    if (data.length > 0) {
+      const last = data[data.length - 1];
+      document.getElementById('temp').innerText = (last.temperature || '--') + ' °C';
+      document.getElementById('hum').innerText = (last.humidity || '--') + ' %';
+      document.getElementById('light').innerText = (last.light || '--') + ' lux';
+      document.getElementById('gdd').innerText = (last.gdd || '--') + ' وحدة';
+    } else {
+      alert('لا توجد بيانات بعد');
+    }
+  } catch(e) {
+    alert('تأكد إن السيرفر شغال');
+  }
+}
+
+// تحديث تلقائي كل 30 ثانية
+setInterval(getData, 30000);
+getData();
+</script>
+</body>
+</html>
